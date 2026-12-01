@@ -876,6 +876,7 @@ SRxgboost_plots <- function(lauf, rank = 1, plots = TRUE, silent = FALSE,
                 xx <- factor(xx)
                 levels(xx) <- factor_encoding$levels[factor_encoding$feature ==
                                                        gsub("_LabelEnc", "", temp$Feature[i])]
+                n_cuts <- nlevels(xx)
                 # cuts <- length(unique(xx))
                 # summarise results
                 stats <- data.frame(x = xx, x_orig = datenModell_eval_[, xlabel],
@@ -888,11 +889,12 @@ SRxgboost_plots <- function(lauf, rank = 1, plots = TRUE, silent = FALSE,
                                    Predicted = mean(Predicted), Actual = mean(Actual))
               } else {
                 # summarise results
-                if (is.null(pdp_cuts))
-                  pdp_cuts <- max(min(floor(length(xx) / pdp_int_cuts_sample), 50), 2)
+                n_cuts <- if (is.null(pdp_cuts)) {
+                  max(min(floor(length(xx) / pdp_int_cuts_sample), 50), 2)
+                } else pdp_cuts
                 stats <- data.frame(x = xx, x_orig = datenModell_eval_[, xlabel],
                                     Actual = y_$y, Predicted = pr_$pr) %>%
-                  dplyr::mutate(Group = cut(x, breaks = pretty(x, pdp_cuts),
+                  dplyr::mutate(Group = cut(x, breaks = pretty(x, n_cuts),
                                             include.lowest = TRUE, dig.lab = 10)) %>%
                   dplyr::group_by(Group) %>%
                   dplyr::summarise(x = mean(x), x_orig = mean(x_orig),
@@ -904,7 +906,7 @@ SRxgboost_plots <- function(lauf, rank = 1, plots = TRUE, silent = FALSE,
             #
             ## partial dependence
             #
-            if (pdp_cuts > 2) {
+            if (n_cuts > 2) {
               stats_ <- stats %>% dplyr::filter(Count_eval_sample >= pdp_int_cuts_sample)
             } else {
               stats_ <- stats
@@ -947,7 +949,7 @@ SRxgboost_plots <- function(lauf, rank = 1, plots = TRUE, silent = FALSE,
                                              gsub("_LabelEnc", "", xlabel), ".csv"),
                                row.names = FALSE, sep = ";")
             #
-            if (pdp_cuts > 2) {
+            if (n_cuts > 2) {
               stats <- stats %>% dplyr::filter(Count_eval_sample >= pdp_int_cuts_sample)
             }
             #
@@ -1073,7 +1075,7 @@ SRxgboost_plots <- function(lauf, rank = 1, plots = TRUE, silent = FALSE,
                         Variable = paste0(row_number(), " ", Variable))
         #
         df_temp <- data.frame()
-        for (i in 1:nrow(files)) {
+        for (i in seq_len(nrow(files))) {
           df_temp <- dplyr::bind_rows(
             df_temp,
             rio::import(files$filename[i]) %>%

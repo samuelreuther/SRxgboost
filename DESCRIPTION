@@ -16,7 +16,6 @@ Suggests:
     knitr,
     rmarkdown
 Language: en-US
-RoxygenNote: 7.3.3
 Imports: 
     magrittr,
     ROCR,
@@ -57,3 +56,4 @@ Imports:
     ggrepel,
     purrr
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.1
