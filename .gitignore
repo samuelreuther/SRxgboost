@@ -2,8 +2,6 @@
 .Rhistory
 .RData
 inst/doc
-
-# added by SR_update_gitignore (2026-04-03)
 **/*.png
 **/*.cpg
 **/*.csv
@@ -83,3 +81,4 @@ __pycache__
 customer-analytics-pytools
 views_replication.ini
 .claude/
+.positai
