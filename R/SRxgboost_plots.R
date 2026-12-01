@@ -1330,7 +1330,7 @@ SRxgboost_plots <- function(lauf, rank = 1, plots = TRUE, silent = FALSE,
                 gsub("/", "/ ", .) %>%
                 stringr::str_replace_all("([a-z])([A-Z])", "\\1 \\2") %>%
                 stringr::str_wrap(width = 12)
-              p <- pdp::plotPartial(partial, xlab = labs[1], ylab = labs[2],
+              p <- plot(partial, lattice = TRUE, xlab = labs[1], ylab = labs[2],
                                     zlab = "Predicted  \nValue ",
                                     levelplot = FALSE, drape = TRUE,
                                     # colorkey = TRUE,
